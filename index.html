@@ -279,7 +279,7 @@ html,body{max-width:100%}
   var SKEY='kkfind-state-v1',SRC='kk-avail.json',UTM='',PAGE=12,W=['日','一','二','三','四','五','六'];
   var $=function(id){return document.getElementById(id)};
   var ICON={'全部':'<path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/><circle cx="12" cy="12" r="9"/>','機票':'<path d="M2.5 19h19M3 13l4 1 4-4-7-5 2-1 9 4 3-2a2 2 0 0 1 2 3l-14 7-3-3z"/>','機加酒':'<path d="M3 21V7l9-4 9 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/>','郵輪':'<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 17l-1-5h18l-1 5M6 12V8h12v4M10 8V5h4v3"/>'};
-  // 目的地細分：依商品名稱找地點（郵輪不拆）
+  // 目的地細分：商品名稱＋資料檔的 pl（由方案名稱判斷）找地點（郵輪不拆）；地點表需與 gen_kk_avail.py 的 PLACE 一致
   var PLACE={'日本':[['東京','東京|淺草|新宿|池袋'],['大阪','大阪'],['京都','京都'],['沖繩','沖繩'],['北海道','北海道|札幌'],['九州','九州|福岡|熊本|佐賀|宮崎|鹿兒島'],['石垣島','石垣'],['名古屋','名古屋'],['仙台','仙台'],['岡山','岡山'],['四國','四國|高松'],['北陸','北陸|小松']],'韓國':[['首爾','首爾'],['釜山','釜山'],['濟州','濟州'],['大邱','大邱'],['清州','清州']],'越南':[['峴港・會安','峴港|會安'],['富國島','富國島'],['河內・下龍灣','河內|下龍']],'泰國':[['曼谷','曼谷'],['清邁','清邁']],'台灣':[['澎湖','澎湖'],['金門','金門'],['馬祖','馬祖'],['花蓮','花蓮'],['台東','台東']]};
   var CITY=['桃園','台北','松山','台中','高雄','台南','花蓮','金門','基隆'];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -302,7 +302,7 @@ html,body{max-width:100%}
       p.m=m;p.days=Object.keys(m).map(Number).sort(function(a,b){return a-b});
       p.txt=(p.n+' '+p.ct+' '+p.port).toLowerCase();
       var src=p.n+' '+p.port;p.from=CITY.filter(function(c){return src.indexOf(c)>=0});
-      var nm=p.n.replace(/(濟州|釜山|大邱)航空/g,'');p.pl=p.c==='郵輪'?[]:(PLACE[p.ct]||[]).filter(function(x){return new RegExp(x[1]).test(nm)}).map(function(x){return x[0]});
+      var nm=p.n.replace(/(濟州|釜山|大邱)航空/g,'');var pj=p.pl||[];p.pl=p.c==='郵輪'?[]:(PLACE[p.ct]||[]).filter(function(x){return pj.indexOf(x[0])>=0||new RegExp(x[1]).test(nm)}).map(function(x){return x[0]});
       var ds=(p.dy.match(/\d+/g)||[]).map(Number);p.dmin=ds.length?Math.min.apply(0,ds):null;p.dmax=ds.length?Math.max.apply(0,ds):null});
     D.p=D.p.filter(function(p){return p.days.length});
     var hols=D.hol.map(function(h){return{n:h.n,s:Math.max(off(h.a),TODAY),e:off(h.b)}}).filter(function(h){return h.e>=TODAY});
