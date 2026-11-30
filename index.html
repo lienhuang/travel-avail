@@ -48,8 +48,14 @@ input{font:inherit;color:inherit}
 .grid button small{color:var(--ink3)}
 .grid button:hover{border-color:var(--b)}
 .grid button[aria-pressed="true"]{border-color:var(--b);background:var(--bs);color:var(--bd);font-weight:700}
-.grid .cty{grid-column:1/-1;font-weight:700;background:var(--bg);margin-top:4px}
-.grid .gh{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--ink3);margin:6px 0 -2px}
+.grid .sec{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.grid .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.grid .sh b{font-size:15px;color:var(--ink)}
+.grid .sh button{border:1px solid var(--b);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--bd);background:#fff;font-weight:700}
+.grid .sh button small{margin-left:4px;color:var(--bd)}
+.grid .pls{display:flex;flex-wrap:wrap;gap:8px}
+.grid .pls button{border-radius:999px;padding:6px 12px;font-size:14px}
+.grid .hint{grid-column:1/-1;font-size:12px;color:var(--ink3);margin:-2px 0 2px}
 .psearch{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:12px;font-size:15px}
 .hols{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .hols::-webkit-scrollbar{display:none}
@@ -330,14 +336,14 @@ html,body{max-width:100%}
     $('gFrom').onclick=function(e){var b=e.target.closest('button');if(!b)return;st.from=b.dataset.v;closeAll();render()};
     function drawTo(){var c={},pc={};pool().forEach(function(p){cts(p).forEach(function(x){c[x]=(c[x]||0)+1});p.pl.forEach(function(x){pc[x]=(pc[x]||0)+1})});var q=$('qTo').value.trim();
       var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});
-      var btn=function(k,n,cls){return '<button'+(cls?' class="'+cls+'"':'')+' data-v="'+esc(k)+'" aria-pressed="'+(k===st.to)+'">'+esc(k)+(cls?'・全部':'')+'<small>'+n+'</small></button>'};
+      var btn=function(k,n,lab){return '<button data-v="'+esc(k)+'" aria-pressed="'+(k===st.to)+'">'+esc(lab||k)+'<small>'+n+'</small></button>'};
       var hit=function(k){return !q||k.indexOf(q)>=0};
       var grp='',rest='',any=false;
       ks.forEach(function(k){var pls=(PLACE[k]||[]).map(function(x){return x[0]}).filter(function(x){return pc[x]});
         if(pls.length>1){var sub=pls.filter(function(x){return hit(x)||hit(k)});if(!hit(k)&&!sub.length)return;any=true;
-          grp+=btn(k,c[k],'cty')+sub.map(function(x){return btn(x,pc[x])}).join('')}
+          grp+='<div class="sec"><div class="sh"><b>'+esc(k)+'</b>'+btn(k,c[k],'看'+k+'全部')+'</div><div class="pls">'+sub.map(function(x){return btn(x,pc[x])}).join('')+'</div></div>'}
         else if(hit(k)){any=true;rest+=btn(k,c[k])}});
-      var h='<button data-v="" aria-pressed="'+(!st.to&&!st.q)+'">不限目的地</button>'+grp+(rest?'<div class="gh">其他國家</div>'+rest:'');
+      var h='<div class="hint">點城市直接篩選；想看整個國家，按右邊的「看全部」</div><button data-v="" aria-pressed="'+(!st.to&&!st.q)+'">不限目的地</button>'+grp+(rest?'<div class="sec"><div class="sh"><b>其他國家</b></div><div class="pls">'+rest+'</div></div>':'');
       if(q&&!any)h='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';else if(q)h+='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';
       $('gTo').innerHTML=h}
     $('qTo').oninput=drawTo;
