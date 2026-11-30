@@ -48,6 +48,8 @@ input{font:inherit;color:inherit}
 .grid button small{color:var(--ink3)}
 .grid button:hover{border-color:var(--b)}
 .grid button[aria-pressed="true"]{border-color:var(--b);background:var(--bs);color:var(--bd);font-weight:700}
+.grid .cty{grid-column:1/-1;font-weight:700;background:var(--bg);margin-top:4px}
+.grid .gh{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--ink3);margin:6px 0 -2px}
 .psearch{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:12px;font-size:15px}
 .hols{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .hols::-webkit-scrollbar{display:none}
@@ -277,6 +279,8 @@ html,body{max-width:100%}
   var SKEY='kkfind-state-v1',SRC='kk-avail.json',UTM='',PAGE=12,W=['日','一','二','三','四','五','六'];
   var $=function(id){return document.getElementById(id)};
   var ICON={'全部':'<path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/><circle cx="12" cy="12" r="9"/>','機票':'<path d="M2.5 19h19M3 13l4 1 4-4-7-5 2-1 9 4 3-2a2 2 0 0 1 2 3l-14 7-3-3z"/>','機加酒':'<path d="M3 21V7l9-4 9 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/>','郵輪':'<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 17l-1-5h18l-1 5M6 12V8h12v4M10 8V5h4v3"/>'};
+  // 目的地細分：依商品名稱找地點（郵輪不拆）
+  var PLACE={'日本':[['東京','東京|淺草|新宿|池袋'],['大阪','大阪'],['京都','京都'],['沖繩','沖繩'],['北海道','北海道|札幌'],['九州','九州|福岡|熊本|佐賀|宮崎|鹿兒島'],['石垣島','石垣'],['名古屋','名古屋'],['仙台','仙台'],['岡山','岡山'],['四國','四國|高松'],['北陸','北陸|小松']],'韓國':[['首爾','首爾'],['釜山','釜山'],['濟州','濟州'],['大邱','大邱'],['清州','清州']],'越南':[['峴港・會安','峴港|會安'],['富國島','富國島'],['河內・下龍灣','河內|下龍']],'泰國':[['曼谷','曼谷'],['清邁','清邁']],'台灣':[['澎湖','澎湖'],['金門','金門'],['馬祖','馬祖'],['花蓮','花蓮'],['台東','台東']]};
   var CITY=['桃園','台北','松山','台中','高雄','台南','花蓮','金門','基隆'];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function tp(){var o={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});return o}
@@ -292,11 +296,13 @@ html,body{max-width:100%}
       hy=function(h){var a=yr(h.s),b=yr(h.e);return (a!==Y0?a+'/':'')+md(h.s)+'–'+(b!==a?b+'/':'')+md(h.e)},mdy=function(o){var y=dOf(o).getUTCFullYear();return (y!==Y0?y+'/':'')+md(o)},mdwy=function(o){return mdy(o)+'('+W[dOf(o).getUTCDay()]+')'};
     var money=function(n){return n.toLocaleString('zh-TW')};
     var cts=function(p){return p.ct?p.ct.split('、'):[]};
+    var dests=function(p){return cts(p).concat(p.pl)};
     D.p.forEach(function(p,i){var m={};p.rank=i;p.pk.forEach(function(k){var E=TODAY+(k.cd||0)+(k.em!=null&&NOW>k.em?1:0);
       k.r.forEach(function(r){for(var o=Math.max(r[0],E);o<=r[1];o++){if(m[o]==null||r[2]<m[o])m[o]=r[2]}})});
       p.m=m;p.days=Object.keys(m).map(Number).sort(function(a,b){return a-b});
       p.txt=(p.n+' '+p.ct+' '+p.port).toLowerCase();
       var src=p.n+' '+p.port;p.from=CITY.filter(function(c){return src.indexOf(c)>=0});
+      var nm=p.n.replace(/(濟州|釜山|大邱)航空/g,'');p.pl=p.c==='郵輪'?[]:(PLACE[p.ct]||[]).filter(function(x){return new RegExp(x[1]).test(nm)}).map(function(x){return x[0]});
       var ds=(p.dy.match(/\d+/g)||[]).map(Number);p.dmin=ds.length?Math.min.apply(0,ds):null;p.dmax=ds.length?Math.max.apply(0,ds):null});
     D.p=D.p.filter(function(p){return p.days.length});
     var hols=D.hol.map(function(h){return{n:h.n,s:Math.max(off(h.a),TODAY),e:off(h.b)}}).filter(function(h){return h.e>=TODAY});
@@ -322,10 +328,17 @@ html,body{max-width:100%}
     function drawFrom(){var c={};pool().forEach(function(p){(p.from.length?p.from:['其他']).forEach(function(x){c[x]=(c[x]||0)+1})});
       $('gFrom').innerHTML=[['','不限出發地',null]].concat(CITY.concat(['其他']).filter(function(x){return c[x]}).map(function(x){return [x,x,c[x]]})).map(function(x){return '<button data-v="'+x[0]+'" aria-pressed="'+(x[0]===st.from)+'">'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>'}).join('')}
     $('gFrom').onclick=function(e){var b=e.target.closest('button');if(!b)return;st.from=b.dataset.v;closeAll();render()};
-    function drawTo(){var c={};pool().forEach(function(p){cts(p).forEach(function(x){c[x]=(c[x]||0)+1})});var q=$('qTo').value.trim();
-      var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).filter(function(k){return !q||k.indexOf(q)>=0});
-      var h='<button data-v="" aria-pressed="'+(!st.to&&!st.q)+'">不限目的地</button>'+ks.map(function(k){return '<button data-v="'+esc(k)+'" aria-pressed="'+(k===st.to)+'">'+esc(k)+'<small>'+c[k]+'</small></button>'}).join('');
-      if(q&&!ks.length)h='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';else if(q)h+='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';
+    function drawTo(){var c={},pc={};pool().forEach(function(p){cts(p).forEach(function(x){c[x]=(c[x]||0)+1});p.pl.forEach(function(x){pc[x]=(pc[x]||0)+1})});var q=$('qTo').value.trim();
+      var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});
+      var btn=function(k,n,cls){return '<button'+(cls?' class="'+cls+'"':'')+' data-v="'+esc(k)+'" aria-pressed="'+(k===st.to)+'">'+esc(k)+(cls?'・全部':'')+'<small>'+n+'</small></button>'};
+      var hit=function(k){return !q||k.indexOf(q)>=0};
+      var grp='',rest='',any=false;
+      ks.forEach(function(k){var pls=(PLACE[k]||[]).map(function(x){return x[0]}).filter(function(x){return pc[x]});
+        if(pls.length>1){var sub=pls.filter(function(x){return hit(x)||hit(k)});if(!hit(k)&&!sub.length)return;any=true;
+          grp+=btn(k,c[k],'cty')+sub.map(function(x){return btn(x,pc[x])}).join('')}
+        else if(hit(k)){any=true;rest+=btn(k,c[k])}});
+      var h='<button data-v="" aria-pressed="'+(!st.to&&!st.q)+'">不限目的地</button>'+grp+(rest?'<div class="gh">其他國家</div>'+rest:'');
+      if(q&&!any)h='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';else if(q)h+='<button data-q="'+esc(q)+'">搜尋含「'+esc(q)+'」的行程</button>';
       $('gTo').innerHTML=h}
     $('qTo').oninput=drawTo;
     $('qTo').onkeydown=function(e){if(e.key==='Enter'){var q=$('qTo').value.trim();st.to='';st.q=q;closeAll();render()}};
@@ -334,7 +347,7 @@ html,body{max-width:100%}
     // 篩選條件（日期以外）：類別、出發地、目的地、關鍵字、天數
     function okP(p){
       if(st.from&&!(st.from==='其他'?!p.from.length:p.from.indexOf(st.from)>=0))return false;
-      if(st.to&&cts(p).indexOf(st.to)<0)return false;if(st.q&&p.txt.indexOf(st.q.toLowerCase())<0)return false;
+      if(st.to&&dests(p).indexOf(st.to)<0)return false;if(st.q&&p.txt.indexOf(st.q.toLowerCase())<0)return false;
       if(st.dur){if(p.dmin==null)return false;var a=p.dmin,b=p.dmax;if(st.dur==='s'&&!(a<=4&&b>=3))return false;if(st.dur==='m'&&!(a<=6&&b>=5))return false;if(st.dur==='l'&&!(b>=7))return false}
       return true}
     // 日曆每日最低價：只算目前條件（類別／國家／出發地／天數）下的行程
@@ -411,7 +424,7 @@ html,body{max-width:100%}
       var PP=6,a0=st.pg*PP,pg=rows.slice(a0,a0+PP).map(function(r){r.f=st.ds!=null;r.rec=false;return r});
       if(pg.length<PP){var ids={};rows.forEach(function(r){ids[r.p.id]=1});
         var cs={};if(st.to)cs[st.to]=1;else rows.forEach(function(r){cts(r.p).forEach(function(c){cs[c]=1})});
-        var sc=function(p){return (cts(p).some(function(c){return cs[c]})?2:0)+((st.c==='全部'||p.c===st.c)?1:0)};
+        var sc=function(p){return (dests(p).some(function(c){return cs[c]})?2:0)+((st.c==='全部'||p.c===st.c)?1:0)};
         D.p.filter(function(p){return !ids[p.id]}).sort(function(a,b){return sc(b)-sc(a)||a.rank-b.rank}).slice(0,PP-pg.length).forEach(function(p){
           var mn=Infinity;p.days.forEach(function(o){if(p.m[o]<mn)mn=p.m[o]});pg.push({p:p,ds:p.days,mn:mn,f:false,rec:true})})}
       if(!rows.length)$('cnt').innerHTML='沒有符合條件的行程<span>，先看看這些熱門行程</span> <button id="reset" class="rst">清除條件</button>';
