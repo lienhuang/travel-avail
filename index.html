@@ -152,6 +152,8 @@ html,body{height:100%;overflow:hidden}
 .mini .sum{display:flex}
 @media (max-width:768px){.pop{position:fixed;left:8px;right:8px;top:8px;bottom:auto;max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain;z-index:50}}
 /* 手機目的地選單：活動頁 iframe 很高，選單不再整塊攔住滑動；清單放在固定高度的框內上下滑，滑到底會接著滑外層頁面 */
+/* 電腦版目的地選單：清單在框內捲動，滾輪不帶動整頁 */
+@media (min-width:769px){#gTo{max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}}
 @media (max-width:768px){#pTo{overflow:visible;overscroll-behavior:auto}#gTo{max-height:min(420px,calc(100vh - 150px));overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}#gTo{grid-template-columns:repeat(3,1fr)}#gTo button{padding:8px 10px;font-size:14px}}
 /* 手機防止左右整塊晃動：只允許上下滑，橫向只留給「旅遊天數」「連假快選」兩排 */
 html,body{max-width:100%}
